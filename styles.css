@@ -1,0 +1,343 @@
+/* ── Customization defaults (mirrored in renderer.js CONFIG) ── */
+
+@font-face {
+  font-family: 'PetFont';
+  src: url('fonts/SpaceGrotesk-Variable.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: 'PetFont', 'Segoe UI', system-ui, sans-serif;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+/* ── Pet sprite ── */
+
+#pet-container {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  cursor: grab;
+  will-change: transform, left;
+}
+
+#pet-container.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+#pet-container.dangling {
+  animation: dangle 0.6s ease-in-out infinite alternate;
+}
+
+#pet-sprite {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+#pet-container.walking #pet-sprite {
+  animation: walk-bob 0.45s ease-in-out infinite;
+}
+
+#pet-container.focus-mode #pet-sprite {
+  animation: focus-pulse 2.5s ease-in-out infinite;
+}
+
+#pet-container.eating #pet-sprite {
+  animation: eat-bounce 0.35s ease-in-out 3;
+}
+
+@keyframes walk-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes dangle {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+@keyframes focus-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(120, 200, 255, 0.4)); }
+  50% { filter: drop-shadow(0 0 18px rgba(120, 200, 255, 0.85)); }
+}
+
+@keyframes eat-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06) translateY(-3px); }
+}
+
+/* ── Speech bubble (glassmorphic) ── */
+
+#message-bubble {
+  position: absolute;
+  bottom: calc(var(--pet-height, 150px) + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 14px 18px 16px;
+  text-align: center;
+  opacity: 1;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+
+#message-bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#message-bubble:not(.show) {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+
+#message-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+
+#message-bubble::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: rgba(12, 14, 24, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 0 20px rgba(100, 180, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: -1;
+}
+
+#message-text {
+  position: relative;
+  color: rgba(240, 245, 255, 0.95);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 12px rgba(120, 200, 255, 0.3);
+}
+
+/* ── Focus timer bar ── */
+
+#focus-bar-container {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: 220px;
+  text-align: center;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+#focus-bar-container:not(.hidden) {
+  opacity: 1;
+}
+
+#focus-bar-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(80, 180, 255, 0.25) 0%, transparent 70%);
+  animation: glow-pulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+#focus-bar-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(120, 200, 255, 0.25);
+  overflow: hidden;
+}
+
+#focus-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4fc3f7, #81d4fa, #b39ddb);
+  box-shadow: 0 0 12px rgba(79, 195, 247, 0.6);
+  transition: width 1s linear;
+}
+
+#focus-countdown {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(200, 230, 255, 0.95);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+}
+
+/* ── Floating effects (Zzz, hearts) ── */
+
+#effects-layer,
+#treat-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: visible;
+}
+
+.float-effect {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: float-up 2.2s ease-out forwards;
+}
+
+.float-effect.zzz {
+  width: 32px;
+  height: auto;
+  opacity: 0.85;
+}
+
+.float-effect.heart {
+  font-size: 18px;
+  animation: heart-float 1.8s ease-out forwards;
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.1);
+  }
+}
+
+@keyframes heart-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px) scale(0.9);
+  }
+}
+
+/* ── Treat drop animation ── */
+
+.treat-falling {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  z-index: 12;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+}
+
+.treat-falling.falling {
+  animation: treat-drop 0.9s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
+@keyframes treat-drop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(var(--drop-distance, 180px)) rotate(180deg);
+  }
+  100% {
+    transform: translateY(var(--drop-distance, 180px)) rotate(200deg);
+    opacity: 1;
+  }
+}
+
+.treat-falling.caught {
+  animation: treat-catch 0.3s ease-out forwards;
+}
+
+@keyframes treat-catch {
+  to {
+    transform: translate(var(--catch-x, 0), var(--catch-y, 0)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Flip sprite when walking left */
+#pet-container.facing-left #pet-sprite {
+  transform: scaleX(-1);
+}
+
+#pet-container.facing-left.walking #pet-sprite {
+  animation: walk-bob-left 0.45s ease-in-out infinite;
+}
+
+@keyframes walk-bob-left {
+  0%, 100% { transform: scaleX(-1) translateY(0); }
+  50% { transform: scaleX(-1) translateY(-4px); }
+}
+
+#pet-container.sliding {
+  transition: left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}

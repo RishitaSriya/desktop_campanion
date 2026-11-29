@@ -1,0 +1,57 @@
+{
+  "name": "desktop-pet",
+  "version": "1.0.0",
+  "description": "A floating desktop companion with Pomodoro timer, treats, and warm check-ins",
+  "main": "main.js",
+  "scripts": {
+    "postinstall": "node scripts/generate-assets.js && node scripts/download-font.js",
+    "generate-assets": "node scripts/generate-assets.js",
+    "download-font": "node scripts/download-font.js",
+    "start": "electron .",
+    "build": "npm run generate-assets && npm run download-font && electron-builder",
+    "build:mac": "npm run generate-assets && npm run download-font && electron-builder --mac dmg",
+    "build:win": "npm run generate-assets && npm run download-font && electron-builder --win nsis"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  },
+  "build": {
+    "appId": "com.desktoppet.app",
+    "productName": "Desktop Pet",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!scripts/**"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      },
+      {
+        "from": "fonts",
+        "to": "fonts"
+      }
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
